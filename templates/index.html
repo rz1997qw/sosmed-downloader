@@ -1,0 +1,215 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>All-in-One Social Video Downloader</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px 15px;
+            color: #1c1e21;
+            min-height: 100dvh,;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .bg-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100dvh;
+            z-index: -1;
+            background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), url('http://11.11.11') no-repeat center center;
+            background-size: cover;
+        }
+        .container { width: 100%; max-width: 580px; margin: 10px auto; }
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+            margin-bottom: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        h2 { margin-top: 0; color: #1877f2; font-size: 21px; margin-bottom: 14px; }
+        .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; font-size: 11px; }
+        .badge { background: #e7f3ff; color: #1877f2; padding: 4px 9px; border-radius: 12px; font-weight: bold; }
+        .badge-ig { background: #fce4ec; color: #c2185b; }
+        .badge-dark { background: #eef0f3; color: #111; }
+        label { font-size: 14px; font-weight: bold; display: block; margin-bottom: 4px; }
+        input[type="text"], select {
+            width: 100%;
+            padding: 11px;
+            margin: 6px 0 14px 0;
+            border: 1px solid #ccd0d5;
+            border-radius: 8px;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.98);
+        }
+        button.action-btn {
+            width: 100%;
+            padding: 13px;
+            background: #1877f2;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button.action-btn:hover { background: #166fe5; }
+        .btn-green { background: #42b72a !important; margin-top: 8px; }
+        .preview-box { display: none; margin-top: 20px; padding-top: 15px; border-top: 1px solid #ddd; }
+        .preview-box img { width: 100%; border-radius: 8px; max-height: 260px; object-fit: cover; background: #000; }
+        .preview-title { font-weight: bold; margin: 10px 0 5px 0; font-size: 15px; line-height: 1.4; }
+        .preview-meta { font-size: 12px; color: #555; margin-bottom: 12px; }
+        .loading { display: none; text-align: center; margin-top: 12px; color: #1877f2; font-weight: bold; font-size: 14px; }
+        .history-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #ddd; font-size: 13px; gap: 10px; }
+        .history-item:last-child { border-bottom: none; }
+        .clear-btn { background: none; color: #dc3545; border: none; width: auto; padding: 0; font-size: 12px; float: right; cursor: pointer; }
+        @media (max-width: 480px) {
+            body { padding: 12px 10px; }
+            .card { padding: 18px 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-layer"></div>
+    <div class="container">
+        <div class="card">
+            <h2>Social Video Downloader</h2>
+            <div class="badges">
+                <span class="badge">Facebook</span>
+                <span class="badge badge-ig">Instagram</span>
+                <span class="badge">TikTok</span>
+                <span class="badge">YouTube</span>
+                <span class="badge badge-dark">X (Twitter)</span>
+                <span class="badge badge-dark">Threads</span>
+            </div>
+
+            <label for="url">Tempel Link Video / Reels:</label>
+            <input type="text" id="url" placeholder="Link Facebook, Instagram, TikTok, YouTube, X, Threads...">
+            <button type="button" class="action-btn" id="btnCek">Cek Pratinjau Video</button>
+            <div class="loading" id="loadingPreview">Mengambil informasi &amp; thumbnail video...</div>
+
+            <div class="preview-box" id="previewBox">
+                <img id="thumbImg" src="" alt="Thumbnail Video">
+                <div class="preview-title" id="videoTitle"></div>
+                <div class="preview-meta" id="videoMeta"></div>
+
+                <form action="http://11.11.11" method="post" id="formDownload">
+                    <input type="hidden" id="hiddenUrl" name="url">
+                    <input type="hidden" id="hiddenTitle" name="title">
+                    <input type="hidden" id="hiddenPlatform" name="platform">
+
+                    <label for="quality">Pilih Kualitas / Format:</label>
+                    <select id="quality" name="quality">
+                        <option value="best">Video Kualitas Terbaik (MP4)</option>
+                        <option value="worst">Video Hemat Kuota (SD)</option>
+                        <option value="audio">Audio Saja (M4A / MP3)</option>
+                    </select>
+
+                    <button type="submit" class="action-btn btn-green" id="btnDownload">Download Sekarang</button>
+                    <div class="loading" id="loadingDownload">Sedang memproses unduhan ke perangkat Anda...</div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0; font-size:16px;">
+                Histori Unduhan
+                <button type="button" class="clear-btn" id="btnClearHistory">Hapus Semua</button>
+            </h3>
+            <div id="historyList"><span style="color:#555; font-size:13px;">Belum ada riwayat unduhan.</span></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('btnCek').addEventListener('click', async function() {
+                var url = document.getElementById('url').value.trim();
+                if (!url) { alert('Silakan masukkan link video terlebih dahulu.'); return; }
+
+                document.getElementById('loadingPreview').style.display = 'block';
+                document.getElementById('previewBox').style.display = 'none';
+
+                try {
+                    var res = await fetch('http://11.11.11', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ url: url })
+                    });
+                    var data = await res.json();
+                    document.getElementById('loadingPreview').style.display = 'none';
+
+                    if (data.error) { alert('Gagal mengambil info: ' + data.error); return; }
+
+                    var imgEl = document.getElementById('thumbImg');
+                    if (data.thumbnail) { imgEl.src = data.thumbnail; imgEl.style.display = 'block'; }
+                    else { imgEl.style.display = 'none'; }
+
+                    document.getElementById('videoTitle').innerText = data.title;
+                    document.getElementById('videoMeta').innerText = 'Platform: ' + data.platform + ' - Druasi: ' + data.duration;
+                    document.getElementById('hiddenUrl').value = url;
+                    document.getElementById('hiddenTitle').value = data.title;
+                    document.getElementById('hiddenPlatform').value = data.platform;
+                    document.getElementById('previewBox').style.display = 'block';
+                } catch (err) {
+                    document.getElementById('loadingPreview').style.display = 'none';
+                    alert('Terjadi kesalahan koneksi ke server.');
+                }
+            });
+
+            document.getElementById('iormDownload');
+            document.getElementById('formDownload').addEventListener('submit', function() {
+                document.getElementById('loadingDownload').style.display = 'block';
+                var title = document.getElementById('hiddenTitle').value;
+                var platform = document.getElementById('hiddenPlatform').value;
+                var quality = document.getElementById('quality').value.toUpperCase();
+                tambahHistori(title, platform, quality);
+                setTimeout(function() { document.getElementById('loadingDownload').style.display = 'none'; }, 4000);
+            });
+
+            document.getElementById('btnClearHistory').addEventListener('click', function() {
+                localStorage.removeItem('dl_history');
+                tampilkanHistori();
+            });
+
+            function tambahHistori(title, platform, quality) {
+                var riwayat = JSON.parse(localStorage.getItem('dl_history') || '[]');
+                riwayat.unshift({
+                    title: title,
+                    platform: platform,
+                    quality: quality,
+                    time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+                });
+                localStorage.setItem('dl_history', JSON.stringify(riwayat.slice(0, 20)));
+                tampilkanHistori();
+            }
+
+            function tampilkanHistori() {
+                var riwayat = JSON.parse(localStorage.getItem('dl_history') || '[]');
+                var container = document.getElementById('historyList');
+                if (riwayat.length === 0) {
+                    container.innerHTML = '<span style="color:#555; font-size:13px;">Belum ada riwayat unduhan.</span>';
+                    return;
+                }
+                var html = '';
+                for (var i = 0; i < riwayat.length; i++) {
+                    var item = riwayat[i];
+                    html += '<div class="history-item">' +
+                            '<div style="max-width:75%; word-break:break-word;"><strong>[' + item.platform + ']</strong> ' + item.title + '</div>' +
+                            '<div style="color:#555; font-size:12px; white-space:nowrap;">' + item.quality + ' - ' + item.time + '</div>' +
+                            '</div>';
+                }
+                container.innerHTML = html;
+            }
+
+            tampilkanHistori();
+        });
+    </script>
+</body>
+</html>
